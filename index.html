@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F8F1E8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>daily crumb.</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div><div class="brand">daily crumb.</div><div class="eyebrow">YOUR PERSONAL FOOD JOURNAL</div></div>
+      <div class="sprout">✿</div>
+    </header>
+
+    <nav class="tabs" aria-label="页面">
+      <button class="tab active" data-tab="add">记录</button>
+      <button class="tab" data-tab="diary">饮食日记</button>
+      <button class="tab" data-tab="trends">趋势</button>
+    </nav>
+
+    <section id="add" class="page active">
+      <h1>What did you eat today?</h1>
+      <p class="muted">拍照记录，慢慢了解自己的饮食。</p>
+      <label class="photo-pick">
+        <span class="camera">◎</span>
+        <strong>选择食物照片</strong>
+        <small>拍照或从相册导入</small>
+        <input id="photo" type="file" accept="image/*" capture="environment">
+      </label>
+      <img id="preview" class="preview hidden" alt="所选食物照片">
+      <div class="card">
+        <h2>记录信息</h2>
+        <p class="hint">第一版先由你填写或把照片发给 ChatGPT 识别，再把确认后的数据录入这里。</p>
+        <label>食物名称<input id="food" placeholder="例如：鸡胸肉、米饭、西兰花"></label>
+        <div class="two">
+          <label>餐次<select id="meal"><option>早餐</option><option>午餐</option><option>晚餐</option><option>加餐</option></select></label>
+          <label>热量（kcal）<input id="kcal" type="number" min="0" placeholder="例如 430"></label>
+        </div>
+        <div class="three">
+          <label>蛋白质 g<input id="protein" type="number" min="0" step="0.1" placeholder="0"></label>
+          <label>碳水 g<input id="carbs" type="number" min="0" step="0.1" placeholder="0"></label>
+          <label>脂肪 g<input id="fat" type="number" min="0" step="0.1" placeholder="0"></label>
+        </div>
+        <label>实际进食时间<input id="eatenAt" type="datetime-local"></label>
+        <p class="hint" id="timeHint">拍摄/导入时间会尝试从照片 EXIF 读取；无法读取时，请确认实际进食时间。</p>
+        <button class="primary" id="save">确认并保存记录</button>
+      </div>
+      <p class="privacy">目前记录保存在此浏览器的本机存储中。清除浏览器数据或更换设备前，请先导出备份。</p>
+    </section>
+
+    <section id="diary" class="page">
+      <h1>Food diary.</h1>
+      <p class="muted">你的饮食记录都在这里。</p>
+      <div class="summary card">
+        <div class="eyebrow">TODAY'S INTAKE</div>
+        <div class="big" id="todayTotal">0 kcal</div>
+        <div class="muted" id="todayCount">0 条记录</div>
+        <div class="macroline" id="todayMacros"></div>
+      </div>
+      <div id="entries" class="entries"></div>
+      <div class="actions"><button id="export">导出备份 JSON</button><button id="importBtn">导入备份</button><input id="importFile" type="file" accept="application/json" hidden></div>
+    </section>
+
+    <section id="trends" class="page">
+      <h1>Nutrition insights.</h1>
+      <p class="muted">只统计已保存的真实记录，不填充演示数据。</p>
+      <div class="card">
+        <h2>最近 7 天热量</h2>
+        <div id="bars" class="bars"></div>
+        <p class="hint">柱状图只显示本机已保存的数据；没有记录的日期显示为 0。</p>
+      </div>
+      <div class="card">
+        <h2>营养素累计</h2>
+        <div id="macroStats"></div>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

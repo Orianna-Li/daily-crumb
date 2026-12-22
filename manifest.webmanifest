@@ -1,0 +1,16 @@
+{
+  "name": "daily crumb. — Personal Food Journal",
+  "short_name": "daily crumb.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F8F1E8",
+  "theme_color": "#F8F1E8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
