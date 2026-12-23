@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>daily crumb.</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="app">
@@ -26,12 +26,23 @@
     <section id="add" class="page active">
       <h1>What did you eat today?</h1>
       <p class="muted">拍照记录，慢慢了解自己的饮食。</p>
-      <label class="photo-pick">
+      <div class="photo-pick">
         <span class="camera">◎</span>
         <strong>选择食物照片</strong>
-        <small>拍照或从相册导入</small>
-        <input type="file" accept="image/*">
-      </label>
+        <small>请选择拍照，或从相册导入</small>
+        <div class="photo-actions">
+          <label class="photo-action camera-action" for="photoCamera">
+            <span aria-hidden="true">📷</span>
+            <span>拍照记录</span>
+          </label>
+          <label class="photo-action library-action" for="photoLibrary">
+            <span aria-hidden="true">🖼️</span>
+            <span>从相册选择</span>
+          </label>
+        </div>
+        <input id="photoCamera" class="file-input-hidden" type="file" accept="image/*" capture="environment">
+        <input id="photoLibrary" class="file-input-hidden" type="file" accept="image/*">
+      </div>
       <img id="preview" class="preview hidden" alt="所选食物照片">
       <div class="card">
         <h2>记录信息</h2>
@@ -80,6 +91,6 @@
       </div>
     </section>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

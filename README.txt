@@ -24,3 +24,15 @@ To install on iPhone:
 Important:
 Data is local to that browser/device. Export a JSON backup regularly.
 Do not put private API keys in frontend files.
+
+
+PHOTO PICKER UPDATE (v2)
+- The record page now has two separate controls:
+  - Take photo: requests the rear camera using capture="environment".
+  - Choose from Photos: opens the normal image picker without capture.
+- The service worker cache was versioned to v2 and now prefers fresh network files,
+  so updates are less likely to be hidden by an old offline cache.
+- After uploading these files to GitHub Pages, wait for deployment to finish.
+  On iPhone, open the site in Safari and refresh. If the home-screen app still
+  shows the old version, close it fully and reopen; if needed, remove the home-screen
+  shortcut and add it again from Safari.

@@ -24,19 +24,31 @@ function readExifDate(buf){
   }catch(e){} return null;
 }
 function readAscii(v,p,n){let s='';for(let i=0;i<n&&p+i<v.byteLength;i++){let c=v.getUint8(p+i);if(!c)break;s+=String.fromCharCode(c)}return s}
-$('photo').addEventListener('change',async e=>{
-  const f=e.target.files[0];if(!f)return;
+async function handlePhotoChange(e){
+  const f=e.target.files && e.target.files[0];
+  if(!f)return;
+  // Reset the other picker so selecting the same image later still fires change.
+  const otherId=e.target.id==='photoCamera'?'photoLibrary':'photoCamera';
+  $(otherId).value='';
   photoData=f;
-  $('preview').src=URL.createObjectURL(f);$('preview').classList.remove('hidden');
-  const buf=await f.arrayBuffer();photoTime=readExifDate(buf);
-  if(photoTime){$('eatenAt').value=localDateValue(photoTime);$('timeHint').textContent='已从 JPEG EXIF 读取拍摄时间。请确认它与实际进食时间一致。'}
-  else{$('timeHint').textContent='未能从照片读取原始拍摄时间（可能是 HEIC、截图或元数据被移除）。请确认实际进食时间。'}
-});
+  $('preview').src=URL.createObjectURL(f);
+  $('preview').classList.remove('hidden');
+  const buf=await f.arrayBuffer();
+  photoTime=readExifDate(buf);
+  if(photoTime){
+    $('eatenAt').value=localDateValue(photoTime);
+    $('timeHint').textContent='已从 JPEG EXIF 读取拍摄时间。请确认它与实际进食时间一致。';
+  }else{
+    $('timeHint').textContent='未能从照片读取原始拍摄时间（可能是 HEIC、截图或元数据被移除）。请确认实际进食时间。';
+  }
+}
+$('photoCamera').addEventListener('change',handlePhotoChange);
+$('photoLibrary').addEventListener('change',handlePhotoChange);
 $('save').addEventListener('click',()=>{
   const food=$('food').value.trim(), kcal=Number($('kcal').value);
   if(!food||!Number.isFinite(kcal)||kcal<0){alert('请填写食物名称和有效热量。');return}
   const rec={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),food,meal:$('meal').value,kcal,protein:Number($('protein').value)||0,carbs:Number($('carbs').value)||0,fat:Number($('fat').value)||0,eatenAt:new Date($('eatenAt').value).toISOString(),createdAt:new Date().toISOString(),photoName:photoData?.name||null,photoTime:photoTime?.toISOString()||null};
-  records.push(rec);saveAll();$('food').value='';$('kcal').value='';$('protein').value='';$('carbs').value='';$('fat').value='';$('photo').value='';$('preview').classList.add('hidden');photoData=null;photoTime=null;$('eatenAt').value=localDateValue(new Date());$('timeHint').textContent='记录已保存到本机浏览器。';
+  records.push(rec);saveAll();$('food').value='';$('kcal').value='';$('protein').value='';$('carbs').value='';$('fat').value='';$('photoCamera').value='';$('photoLibrary').value='';$('preview').classList.add('hidden');photoData=null;photoTime=null;$('eatenAt').value=localDateValue(new Date());$('timeHint').textContent='记录已保存到本机浏览器。';
   document.querySelector('[data-tab="diary"]').click();alert('记录已保存！');
 });
 function fmt(iso){return new Date(iso).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
@@ -56,5 +68,5 @@ function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daily-crumb-backup.json';a.click();URL.revokeObjectURL(a.href)};
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.records))throw Error();if(confirm(`导入 ${d.records.length} 条记录？将与当前记录合并。`)){records=[...records,...d.records];saveAll();alert('导入完成')}}catch{alert('备份文件格式不正确')}};
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=2',{updateViaCache:'none'}).catch(()=>{});
 render();
